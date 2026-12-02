@@ -1,52 +1,146 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-html {
-  scroll-behavior: smooth;
+@layer base {
+  :root {
+    --accent: 5 150 105; /* emerald-600 — AA on white */
+    color-scheme: light;
+  }
+
+  .dark {
+    --accent: 52 211 153; /* emerald-400 — AA on near-black */
+    color-scheme: dark;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: 'cv11', 'ss01';
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: rgb(var(--accent) / 0.25);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
 }
 
-body {
-  margin: 0;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  font-family: 'JetBrains Mono', 'Fira Code', Consolas, 'Courier New', monospace;
+/* Scroll-reveal: elements start hidden only when JS has marked them and motion is allowed */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-/* Terminal cursor blink */
-.term-cursor {
-  display: inline-block;
-  width: 0.55em;
-  height: 1.1em;
-  background: currentColor;
-  vertical-align: text-bottom;
-  animation: blink 1s step-end infinite;
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
-/* Green glow on accent elements in dark mode */
-.dark .term-glow {
-  text-shadow: 0 0 8px theme('colors.accent'), 0 0 20px theme('colors.accent / 40%');
+/* ---------- Career journey scene palette (day / night) ---------- */
+.journey {
+  --j-sky-in-1: #ffcf96;  --j-sky-in-2: #fff3e3;
+  --j-sky-uk-1: #b4cde6;  --j-sky-uk-2: #edf2f8;
+  --j-sun: #ffb455;
+  --j-stars: 0;
+  --j-cloud: #ffffff;
+  --j-far-in: #f2cfa6;    --j-far-in-2: #e6b483;
+  --j-far-uk: #c3cfdd;    --j-far-uk-2: #a9b8ca;
+  --j-ground: #e9e4d8;    --j-ground-edge: #d6cdb9;
+  --j-sea: #8fc6e9;       --j-sea-2: #bfe0f4;
+  --j-bldg: #ffffff;      --j-bldg-2: #f6efe2;
+  --j-stone: #ece6d9;     --j-brick: #c98468;
+  --j-glass: #d5e9f4;     --j-glass-2: #b9d8ea;
+  --j-win: #e9f5fb;       --j-win-off: #c4dcea;
+  --j-glow: 0;
+  --j-trim: #52525b;      --j-trim-soft: #d8cfbf;
+  --j-sign: #18181b;      --j-sign-text: #ffffff;
+  --j-tree: #57b386;      --j-tree-2: #439b70;
+  --j-trunk: #8a5a3b;     --j-palm: #3f9b6b;
+  --j-bubble: #ffffff;    --j-bubble-text: #18181b;
+  --j-route: #52525b;
+  --j-space-1: #dfeaf6;   --j-space-2: #f7f9fc;
+  --j-ocean-1: #a9d3f0;   --j-ocean-2: #4f8fc4;
+  --j-atmo: #9cc8f0;
+  --j-land: #f3ecd9;      --j-land-edge: #d7c9a8;
+  --j-graticule: rgba(255, 255, 255, 0.35);
+  --j-route-globe: #1f2937;
+  /* Location palettes */
+  --j-cream: #f3e7cc;     --j-cream-2: #e9d9b5;   --j-maroon: #8e3b2f;    --j-gold: #c9a44c;
+  --j-paddy: #a3d27a;     --j-paddy-2: #8cc263;   --j-tcs: #23408e;
+  --j-portland: #e6d6a8;  --j-portland-d: #cdb985; --j-slate: #4a5160;   --j-bridge: #3f6e57;
+  --j-granite: #bdb9b2;   --j-granite-d: #a5a19a; --j-glass-green: #a8cec1; --j-steel: #6b7686;
+  --j-timber: #b98252;    --j-fs: #1d1d1b;        --j-tower-band: #263041; --j-gherkin: #8fa8b3;
+  --j-door: #a9c4d4;      --j-door-light: #ffe2a0;
 }
 
-/* Subtle scanline overlay */
-.scanline-overlay::after {
-  content: '';
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0px,
-    transparent 3px,
-    rgba(0, 0, 0, 0.03) 3px,
-    rgba(0, 0, 0, 0.03) 4px
-  );
-  z-index: 9999;
+.dark .journey {
+  --j-sky-in-1: #120f26;  --j-sky-in-2: #43284a;
+  --j-sky-uk-1: #060a14;  --j-sky-uk-2: #1c2844;
+  --j-sun: #f3efdc;
+  --j-stars: 1;
+  --j-cloud: rgba(255, 255, 255, 0.06);
+  --j-far-in: #2c2242;    --j-far-in-2: #241b37;
+  --j-far-uk: #1b253d;    --j-far-uk-2: #162036;
+  --j-ground: #16161b;    --j-ground-edge: #24242c;
+  --j-sea: #0e2740;       --j-sea-2: #17395a;
+  --j-bldg: #2a2a33;      --j-bldg-2: #23232b;
+  --j-stone: #29272f;     --j-brick: #4a2c28;
+  --j-glass: #1c2738;     --j-glass-2: #16202e;
+  --j-win: #f7d27c;       --j-win-off: #2a3346;
+  --j-glow: 0.35;
+  --j-trim: #a1a1aa;      --j-trim-soft: #34343d;
+  --j-sign: #fafafa;      --j-sign-text: #0b0b0e;
+  --j-tree: #1f5a3f;      --j-tree-2: #184a33;
+  --j-trunk: #4b3426;     --j-palm: #1d5a3c;
+  --j-bubble: #27272a;    --j-bubble-text: #fafafa;
+  --j-route: #a1a1aa;
+  --j-space-1: #03050d;   --j-space-2: #0b1430;
+  --j-ocean-1: #173e6b;   --j-ocean-2: #071629;
+  --j-atmo: #3b82f6;
+  --j-land: #33463d;      --j-land-edge: #4a6157;
+  --j-graticule: rgba(255, 255, 255, 0.07);
+  --j-route-globe: #e5e7eb;
+  /* Location palettes — floodlit at night */
+  --j-cream: #3d372c;     --j-cream-2: #352f26;   --j-maroon: #5a2a23;    --j-gold: #d9b45a;
+  --j-paddy: #1f3d28;     --j-paddy-2: #1a3322;   --j-tcs: #a9c1ff;
+  --j-portland: #6e5c37;  --j-portland-d: #4f4228; --j-slate: #232833;   --j-bridge: #24473a;
+  --j-granite: #3c3c42;   --j-granite-d: #313137; --j-glass-green: #24403a; --j-steel: #8a96a6;
+  --j-timber: #5e4029;    --j-fs: #f4f4f5;        --j-tower-band: #0d121b; --j-gherkin: #2f414b;
+  --j-door: #2a3545;      --j-door-light: #f7d27c;
 }
 
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0; }
+/* The character blinks now and then */
+@media (prefers-reduced-motion: no-preference) {
+  .journey .j-eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: j-blink 4.5s infinite;
+  }
+}
+@keyframes j-blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.1); }
 }

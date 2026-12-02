@@ -1,139 +1,100 @@
-import { useState, useEffect } from 'react';
 import me from '../../images/me_1.jpg';
-import TerminalWindow from '../../components/terminal-window/terminal-window';
 import { gtagEvent } from '../../lib/analytics';
+import { profile, stats } from '../../data/profile';
+import { ArrowRightIcon, GitHubIcon, LinkedInIcon, MailIcon, MapPinIcon, NpmIcon } from '../../components/icons';
 
-type LineKind = 'cmd' | 'out';
-interface TermLine { type: LineKind; text: string; active?: boolean; }
-
-const SEQUENCE: { type: LineKind; text: string }[] = [
-	{ type: 'cmd', text: 'whoami' },
-	{ type: 'out', text: 'Ravi Chandra Ravulapati' },
-	{ type: 'cmd', text: 'cat role.txt' },
-	{ type: 'out', text: 'Lead Engineer  ·  VP @ Morgan Stanley' },
-	{ type: 'cmd', text: 'cat stack.txt' },
-	{ type: 'out', text: 'React  ·  Angular  ·  TypeScript  ·  AI Agents ·  Java' },
-	{ type: 'cmd', text: 'cat location.txt' },
-	{ type: 'out', text: 'London, UK  ·  15+ years experience' },
+const socials = [
+	{ label: 'LinkedIn', href: profile.links.linkedin, Icon: LinkedInIcon },
+	{ label: 'GitHub', href: profile.links.github, Icon: GitHubIcon },
+	{ label: 'npm', href: profile.links.npm, Icon: NpmIcon },
 ];
 
-function useTerminalTyper() {
-	const [lines, setLines] = useState<TermLine[]>([]);
-	const [done, setDone] = useState(false);
-
-	useEffect(() => {
-		let cancelled = false;
-		const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
-
-		async function run() {
-			await sleep(500);
-			for (const entry of SEQUENCE) {
-				if (cancelled) return;
-				if (entry.type === 'cmd') {
-					setLines(prev => [...prev, { type: 'cmd', text: '', active: true }]);
-					for (let i = 1; i <= entry.text.length; i++) {
-						if (cancelled) return;
-						await sleep(52);
-						setLines(prev =>
-							prev.map((l, idx) => idx === prev.length - 1 ? { ...l, text: entry.text.slice(0, i) } : l)
-						);
-					}
-					setLines(prev =>
-						prev.map((l, idx) => idx === prev.length - 1 ? { ...l, active: false } : l)
-					);
-					await sleep(260);
-				} else {
-					await sleep(90);
-					if (!cancelled) setLines(prev => [...prev, { type: 'out', text: entry.text }]);
-					await sleep(180);
-				}
-			}
-			if (!cancelled) setDone(true);
-		}
-
-		run();
-		return () => { cancelled = true; };
-	}, []);
-
-	return { lines, done };
-}
-
 function Hero() {
-	const { lines, done } = useTerminalTyper();
-
 	return (
-		<section className="pt-32 pb-20 md:pt-40 md:pb-28" id="home">
-			<div className="grid grid-cols-1 md:grid-cols-[1fr_260px] gap-8 items-start">
+		<section id="home" className="pt-28 pb-16 md:pt-40 md:pb-24">
+			<div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
+				<div className="motion-safe:animate-fade-in-up">
+					<p className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white/70 px-3 py-1 text-xs font-medium text-gray-600 dark:border-gray-800 dark:bg-gray-900/60 dark:text-gray-300">
+						<span className="relative flex h-2 w-2">
+							<span className="absolute inline-flex h-full w-full rounded-full bg-accent opacity-60 motion-safe:animate-ping" />
+							<span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+						</span>
+						{profile.subtitle}
+					</p>
 
-				{/* Main terminal window */}
-				<TerminalWindow title="~/portfolio — bash" noPadding>
-					{/* Typewriter output */}
-					<div className="p-6 min-h-[230px] font-mono text-sm leading-7">
-						{lines.map((line, i) => (
-							<div key={i} className="flex items-start">
-								{line.type === 'cmd' ? (
-									<>
-										<span className="text-accent select-none mr-2 shrink-0">$</span>
-										<span className="text-gray-900 dark:text-gray-100 break-all">{line.text}</span>
-										{line.active && <span className="term-cursor text-accent ml-0.5" />}
-									</>
-								) : (
-									<span className="text-gray-600 dark:text-gray-400 pl-4">{line.text}</span>
-								)}
-							</div>
-						))}
-						{done && (
-							<div className="flex items-center mt-1">
-								<span className="text-accent select-none mr-2">$</span>
-								<span className="term-cursor text-accent" />
-							</div>
-						)}
-					</div>
+					<h1 className="mt-6 text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-7xl font-bold tracking-[-0.035em] text-gray-950 dark:text-white text-balance">
+						{profile.name}
+					</h1>
 
-					{/* Stats bar */}
-					<div className="grid grid-cols-2 sm:grid-cols-4 border-t border-gray-200 dark:border-gray-800">
-						{[
-							{ num: '15+', key: 'years_exp' },
-							{ num: '3', key: 'companies' },
-							{ num: 'VP', key: 'title' },
-							{ num: '∞', key: 'passion' },
-						].map(s => (
-							<div key={s.key} className="flex flex-col items-center py-4 border-r border-gray-200 dark:border-gray-800 last:border-r-0 font-mono">
-								<span className="text-xl font-bold text-accent term-glow">{s.num}</span>
-								<span className="text-[10px] text-gray-500 dark:text-gray-500 mt-0.5">{s.key}</span>
-							</div>
-						))}
-					</div>
+					<p className="mt-4 text-xl sm:text-2xl font-medium tracking-tight text-gray-500 dark:text-gray-400">
+						{profile.title} <span className="text-gray-300 dark:text-gray-700">·</span>{' '}
+						<span className="text-accent">React, Angular &amp; TypeScript</span>
+					</p>
 
-					{/* CTA */}
-					<div className="flex flex-wrap gap-3 p-5 border-t border-gray-200 dark:border-gray-800">
+					<p className="mt-6 max-w-xl text-base sm:text-lg leading-relaxed text-gray-600 dark:text-gray-300">{profile.pitch}</p>
+
+					<div className="mt-8 flex flex-wrap items-center gap-3">
 						<a
-							href="#contact"
-							className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-accent text-white font-mono font-semibold text-xs transition-all duration-200 hover:bg-accent/90 hover:shadow-lg hover:shadow-accent/30"
-							onClick={() => gtagEvent('hero_cta', { category: 'CTA', label: 'contact', value: '#contact' })}
+							href={`mailto:${profile.email}`}
+							className="group inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-white dark:text-gray-950 shadow-lg shadow-accent/20 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-accent/25"
+							onClick={() => gtagEvent('hero_cta', { category: 'CTA', label: 'contact', value: `mailto:${profile.email}` })}
 						>
-							<span className="opacity-70">$</span> contact --email
+							<MailIcon width={18} height={18} />
+							Email me
 						</a>
 						<a
 							href="#experience"
-							className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-mono font-semibold text-xs transition-all duration-200 hover:border-accent hover:text-accent"
+							className="group inline-flex items-center gap-2 rounded-xl border border-gray-300 bg-white/60 px-5 py-3 text-sm font-semibold text-gray-800 transition-colors hover:border-gray-400 hover:bg-white dark:border-gray-700 dark:bg-gray-900/60 dark:text-gray-200 dark:hover:border-gray-600 dark:hover:bg-gray-900"
 							onClick={() => gtagEvent('hero_cta', { category: 'CTA', label: 'experience', value: '#experience' })}
 						>
-							<span className="opacity-60">$</span> cat experience.md
+							View experience
+							<ArrowRightIcon width={16} height={16} className="transition-transform group-hover:translate-x-0.5" />
 						</a>
+						<div className="flex items-center gap-1 sm:ml-2">
+							{socials.map(({ label, href, Icon }) => (
+								<a
+									key={label}
+									href={href}
+									target="_blank"
+									rel="noreferrer"
+									aria-label={label}
+									title={label}
+									className="grid h-11 w-11 place-items-center rounded-xl text-gray-500 transition-colors hover:bg-gray-200/60 hover:text-gray-950 dark:text-gray-400 dark:hover:bg-gray-800/60 dark:hover:text-white"
+									onClick={() => gtagEvent('contact_link_click', { category: 'Contact', label: label.toLowerCase(), value: href })}
+								>
+									<Icon />
+								</a>
+							))}
+						</div>
 					</div>
-				</TerminalWindow>
+				</div>
 
-				{/* Photo terminal window */}
-				<TerminalWindow title="photo.jpg" noPadding className="animate-fade-in-up" style={{ animationDelay: '0.3s' }}>
-					<img
-						src={me}
-						className="w-full aspect-square object-cover"
-						style={{ filter: 'grayscale(20%)' }}
-						alt="Ravi Chandra Ravulapati"
-					/>
-				</TerminalWindow>
+				<div className="relative mx-auto w-full max-w-[18rem] sm:max-w-sm lg:max-w-none motion-safe:animate-fade-in-up [animation-delay:150ms]">
+					<div className="relative overflow-hidden rounded-[2rem] border border-gray-200 bg-gray-100 shadow-2xl shadow-gray-900/10 dark:border-gray-800 dark:bg-gray-900 dark:shadow-black/40">
+						<img src={me} alt={`Portrait of ${profile.name}`} className="aspect-[4/5] w-full object-cover object-top" />
+						<div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-gray-950/70 to-transparent" />
+						<div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-2xl border border-white/15 bg-gray-950/55 px-4 py-3 text-white backdrop-blur-md">
+							<div className="min-w-0">
+								<p className="text-xs text-white/70">Currently</p>
+								<p className="truncate text-sm font-semibold">Operations Technology · Morgan Stanley</p>
+							</div>
+							<span className="hidden sm:flex shrink-0 items-center gap-1 text-xs text-white/80">
+								<MapPinIcon width={14} height={14} />
+								{profile.location}
+							</span>
+						</div>
+					</div>
+				</div>
 			</div>
+
+			<dl className="mt-16 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-gray-200 bg-gray-200 dark:border-gray-800 dark:bg-gray-800 sm:grid-cols-4">
+				{stats.map(s => (
+					<div key={s.label} className="bg-gray-50 px-5 py-6 dark:bg-gray-950">
+						<dt className="text-sm text-gray-500 dark:text-gray-400">{s.label}</dt>
+						<dd className="mt-1 text-3xl font-semibold tracking-tight text-gray-950 dark:text-white">{s.value}</dd>
+					</div>
+				))}
+			</dl>
 		</section>
 	);
 }

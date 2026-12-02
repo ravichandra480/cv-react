@@ -1,75 +1,97 @@
-import TerminalWindow from '../../components/terminal-window/terminal-window';
+import { useState } from 'react';
+import { useReveal } from '../../components/section/section';
 import { gtagEvent } from '../../lib/analytics';
+import { profile } from '../../data/profile';
+import { ArrowUpRightIcon, CheckIcon, CopyIcon, GitHubIcon, LinkedInIcon, MailIcon, NpmIcon } from '../../components/icons';
+
+const links = [
+	{ label: 'LinkedIn', handle: 'in/ravichandrar', href: profile.links.linkedin, Icon: LinkedInIcon },
+	{ label: 'GitHub', handle: 'ravichandra480', href: profile.links.github, Icon: GitHubIcon },
+	{ label: 'npm', handle: '~ravichandrar', href: profile.links.npm, Icon: NpmIcon },
+];
 
 function Contact() {
+	const ref = useReveal<HTMLDivElement>();
+	const [copied, setCopied] = useState(false);
+
+	const copyEmail = async () => {
+		try {
+			await navigator.clipboard.writeText(profile.email);
+			setCopied(true);
+			setTimeout(() => setCopied(false), 2000);
+			gtagEvent('contact_email_copy', { category: 'Contact', label: 'copy email' });
+		} catch {
+			window.location.href = `mailto:${profile.email}`;
+		}
+	};
+
 	return (
-		<section className="py-20 md:py-28" id="contact">
-			<div className="flex items-center gap-2 font-mono text-xs text-gray-500 dark:text-gray-500 mb-6">
-				<span className="text-accent">$</span>
-				<span>./connect.sh</span>
-			</div>
+		<section id="contact" aria-labelledby="contact-title" className="py-16 md:py-24 border-t border-gray-200/70 dark:border-gray-800/70">
+			<div
+				ref={ref}
+				className="reveal relative overflow-hidden rounded-[2rem] bg-gray-950 px-6 py-12 text-white sm:px-12 sm:py-16 dark:bg-gray-900 dark:ring-1 dark:ring-gray-800"
+			>
+				<div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-accent/30 blur-[100px]" />
+				<div aria-hidden className="pointer-events-none absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-accent/10 blur-[90px]" />
 
-			<TerminalWindow title="~/connect.sh — bash">
-				<div className="font-mono">
-					<div className="text-xs text-gray-500 dark:text-gray-500 mb-4 space-y-1">
-						<div><span className="text-accent">$</span> echo "Want to discuss frontend architecture?"</div>
-						<div className="pl-4 text-gray-700 dark:text-gray-300">Want to discuss frontend architecture?</div>
-						<div><span className="text-accent">$</span> echo "I'd love to hear from you."</div>
-						<div className="pl-4 text-gray-700 dark:text-gray-300">I'd love to hear from you.</div>
+				<div className="relative grid gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-end">
+					<div>
+						<p className="font-mono text-xs tracking-wide text-white/60">
+							<span className="text-accent">05</span>
+							<span className="mx-2 text-white/30">/</span>
+							Contact
+						</p>
+						<h2 id="contact-title" className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl text-balance">
+							Let's talk frontend architecture.
+						</h2>
+						<p className="mt-4 max-w-lg text-lg leading-relaxed text-white/70">
+							Design systems, monorepos, testing strategy or AI-assisted delivery — I'm always happy to compare notes.
+						</p>
+
+						<div className="mt-8 flex flex-wrap items-center gap-3">
+							<a
+								href={`mailto:${profile.email}`}
+								className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-gray-950 transition-all hover:-translate-y-0.5 hover:bg-gray-100"
+								onClick={() => gtagEvent('contact_email_click', { category: 'Contact', label: 'contact email', value: `mailto:${profile.email}` })}
+							>
+								<MailIcon width={18} height={18} />
+								{profile.email}
+							</a>
+							<button
+								type="button"
+								onClick={copyEmail}
+								className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-4 py-3 text-sm font-medium text-white/90 transition-colors hover:border-white/40 hover:bg-white/5"
+							>
+								{copied ? <CheckIcon width={16} height={16} className="text-accent" /> : <CopyIcon width={16} height={16} />}
+								<span aria-live="polite">{copied ? 'Copied' : 'Copy email'}</span>
+							</button>
+						</div>
 					</div>
 
-					<a
-						href="mailto:rc.ravulapati@gmail.com"
-						className="inline-flex items-center gap-2 text-accent hover:underline text-sm font-bold mb-6 block"
-						onClick={() => gtagEvent('contact_email_click', { category: 'Contact', label: 'contact email', value: 'mailto:rc.ravulapati@gmail.com' })}
-					>
-						<span className="text-gray-400 dark:text-gray-500">email →</span>
-						rc.ravulapati@gmail.com
-					</a>
-
-					<div className="flex flex-wrap gap-3 pt-4 border-t border-gray-200 dark:border-gray-800">
-						<a
-							href="https://www.linkedin.com/in/ravichandrar/"
-							target="_blank"
-							rel="noreferrer"
-							className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 text-xs font-mono transition-all duration-200 hover:border-accent hover:text-accent"
-							onClick={() => gtagEvent('contact_link_click', { category: 'Contact', label: 'linkedin', value: 'https://www.linkedin.com/in/ravichandrar/' })}
-						>
-							<svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-								<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-								<rect x="2" y="9" width="4" height="12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-								<circle cx="4" cy="4" r="2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-							</svg>
-							./linkedin
-						</a>
-						<a
-							href="https://github.com/ravichandra480"
-							target="_blank"
-							rel="noreferrer"
-							className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 text-xs font-mono transition-all duration-200 hover:border-accent hover:text-accent"
-							onClick={() => gtagEvent('contact_link_click', { category: 'Contact', label: 'github', value: 'https://github.com/ravichandra480' })}
-						>
-							<svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-								<path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-							</svg>
-							./github
-						</a>
-						<a
-							href="https://www.npmjs.com/~ravichandrar"
-							target="_blank"
-							rel="noreferrer"
-							className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 text-xs font-mono transition-all duration-200 hover:border-accent hover:text-accent"
-							onClick={() => gtagEvent('contact_link_click', { category: 'Contact', label: 'npm', value: 'https://www.npmjs.com/~ravichandrar' })}
-						>
-							<svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-								<rect x="1" y="1" width="22" height="22" rx="2" stroke="currentColor" strokeWidth="2" />
-								<text x="12" y="17" textAnchor="middle" fill="currentColor" fontSize="12" fontWeight="bold">N</text>
-							</svg>
-							./npm
-						</a>
-					</div>
+					<ul className="grid gap-2">
+						{links.map(({ label, handle, href, Icon }) => (
+							<li key={label}>
+								<a
+									href={href}
+									target="_blank"
+									rel="noreferrer"
+									className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5 transition-colors hover:border-white/25 hover:bg-white/[0.07]"
+									onClick={() => gtagEvent('contact_link_click', { category: 'Contact', label: label.toLowerCase(), value: href })}
+								>
+									<span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-white">
+										<Icon />
+									</span>
+									<span className="min-w-0 flex-1">
+										<span className="block text-sm font-semibold">{label}</span>
+										<span className="block truncate font-mono text-xs text-white/50">{handle}</span>
+									</span>
+									<ArrowUpRightIcon width={18} height={18} className="text-white/40 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
+								</a>
+							</li>
+						))}
+					</ul>
 				</div>
-			</TerminalWindow>
+			</div>
 		</section>
 	);
 }
